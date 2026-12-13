@@ -32,6 +32,27 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-35" "build-tools;35.0.0"
 
+      - name: Samakan Java dan Kotlin
+        working-directory: source
+        run: |
+          python3 - <<'PY'
+          p = 'app/build.gradle'
+          s = open(p).read()
+          s = s.replace(
+              '    defaultConfig {',
+              """    compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = '17'
+              }
+
+              defaultConfig {"""
+          )
+          open(p, 'w').write(s)
+          PY
+
       - name: Siapkan Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
